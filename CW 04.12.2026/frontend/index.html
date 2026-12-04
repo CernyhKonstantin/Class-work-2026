@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Information System — Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">UIS</div>
+        <div>
+          <h1>University IS</h1>
+          <p>CW 04.12.2026 • Full-Stack</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-btn" data-tab="students">Studierende</button>
+        <button class="nav-btn" data-tab="teachers">Dozierende</button>
+        <button class="nav-btn" data-tab="departments">Fachbereiche</button>
+        <button class="nav-btn" data-tab="courses">Kurse</button>
+        <button class="nav-btn" data-tab="enrollments">Einschreibungen & Noten</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="seedBtn" class="btn btn-secondary w-full">Demo-Daten laden</button>
+        <a href="/docs" target="_blank" class="docs-link">Swagger API Docs ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="pageSubtitle" class="muted">Übersicht über Studierende, Kurse, Fachbereiche und Leistungen</p>
+        </div>
+        <button id="refreshBtn" class="btn btn-outline">Aktualisieren</button>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <section id="tab-dashboard" class="tab-content active">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Leistungsübersicht eines Studierenden</h3>
+            <p class="muted mb-12">Wähle einen Studierenden aus, um Credits, Durchschnittsnote und Kurse einzusehen.</p>
+            <div class="row-gap mb-16">
+              <select id="perfStudentSelect" class="input"></select>
+              <button id="loadPerfBtn" class="btn btn-primary">Anzeigen</button>
+            </div>
+            <div id="performanceBox" class="perf-box muted">Noch kein Studierender ausgewählt.</div>
+          </div>
+
+          <div class="card">
+            <h3>Schnellstart & Systemstatus</h3>
+            <ul class="info-list">
+              <li><strong>Backend:</strong> FastAPI + SQLAlchemy (SQLite)</li>
+              <li><strong>Frontend:</strong> Vanilla HTML5, CSS3 & Fetch API</li>
+              <li><strong>Endpoints:</strong> CRUD für alle 5 Entitäten + Performance & Filter</li>
+              <li><strong>Tests:</strong> <code>pytest -v</code> und <code>python example_run.py</code></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-students" class="tab-content">
+        <div class="card mb-20">
+          <h3 id="studentFormTitle">Neuen Studierenden anlegen</h3>
+          <form id="studentForm" class="form-grid">
+            <input type="hidden" id="studentId" />
+            <input type="text" id="studentFirstName" class="input" placeholder="Vorname *" required />
+            <input type="text" id="studentLastName" class="input" placeholder="Nachname *" required />
+            <input type="email" id="studentEmail" class="input" placeholder="E-Mail *" required />
+            <label class="field-label">Geburtsdatum *
+              <input type="date" id="studentDob" class="input" required />
+            </label>
+            <label class="field-label">Immatrikulation
+              <input type="date" id="studentEnrollDate" class="input" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Speichern</button>
+              <button type="button" id="cancelStudentEdit" class="btn btn-outline hidden">Abbrechen</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Alle Studierenden</h3>
+            <input type="text" id="studentSearch" class="input input-sm" placeholder="Suchen (Name / E-Mail)..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>E-Mail</th>
+                  <th>Geburtsdatum</th>
+                  <th>Eingeschrieben seit</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-teachers" class="tab-content">
+        <div class="card mb-20">
+          <h3 id="teacherFormTitle">Neuen Dozierenden anlegen</h3>
+          <form id="teacherForm" class="form-grid">
+            <input type="hidden" id="teacherId" />
+            <input type="text" id="teacherFirstName" class="input" placeholder="Vorname *" required />
+            <input type="text" id="teacherLastName" class="input" placeholder="Nachname *" required />
+            <input type="email" id="teacherEmail" class="input" placeholder="E-Mail *" required />
+            <input type="text" id="teacherSpec" class="input" placeholder="Fachgebiet / Spezialisierung *" required />
+            <input type="number" id="teacherExp" class="input" placeholder="Erfahrung (Jahre) *" min="0" max="70" required />
+            <select id="teacherDeptId" class="input">
+              <option value="">-- Fachbereich (optional) --</option>
+            </select>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Speichern</button>
+              <button type="button" id="cancelTeacherEdit" class="btn btn-outline hidden">Abbrechen</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Alle Dozierenden</h3>
+            <input type="text" id="teacherSearch" class="input input-sm" placeholder="Suchen (Name / Fachgebiet)..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>E-Mail</th>
+                  <th>Spezialisierung</th>
+                  <th>Erfahrung</th>
+                  <th>Fachbereich</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="teachersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-departments" class="tab-content">
+        <div class="card mb-20">
+          <h3 id="deptFormTitle">Neuen Fachbereich anlegen</h3>
+          <form id="deptForm" class="form-grid">
+            <input type="hidden" id="deptId" />
+            <input type="text" id="deptName" class="input" placeholder="Name des Fachbereichs *" required />
+            <input type="text" id="deptBuilding" class="input" placeholder="Gebäude *" required />
+            <input type="text" id="deptDesc" class="input" placeholder="Beschreibung" />
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Speichern</button>
+              <button type="button" id="cancelDeptEdit" class="btn btn-outline hidden">Abbrechen</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Alle Fachbereiche</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Gebäude</th>
+                  <th>Beschreibung</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="departmentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-courses" class="tab-content">
+        <div class="card mb-20">
+          <h3 id="courseFormTitle">Neuen Kurs anlegen</h3>
+          <form id="courseForm" class="form-grid">
+            <input type="hidden" id="courseId" />
+            <input type="text" id="courseName" class="input" placeholder="Kursname *" required />
+            <input type="number" id="courseCredits" class="input" placeholder="Credits (1–30) *" min="1" max="30" required />
+            <select id="courseDeptId" class="input" required>
+              <option value="">-- Fachbereich wählen * --</option>
+            </select>
+            <select id="courseTeacherId" class="input">
+              <option value="">-- Dozierende/r (optional) --</option>
+            </select>
+            <input type="text" id="courseDesc" class="input" placeholder="Beschreibung" />
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Speichern</button>
+              <button type="button" id="cancelCourseEdit" class="btn btn-outline hidden">Abbrechen</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Alle Kurse</h3>
+            <div class="row-gap">
+              <select id="courseDeptFilter" class="input input-sm">
+                <option value="">Alle Fachbereiche</option>
+              </select>
+              <input type="text" id="courseSearch" class="input input-sm" placeholder="Kursname suchen..." />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Kursname</th>
+                  <th>Credits</th>
+                  <th>Fachbereich</th>
+                  <th>Dozierende/r</th>
+                  <th>Beschreibung</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="coursesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-enrollments" class="tab-content">
+        <div class="card mb-20">
+          <h3>Studierende in Kurs einschreiben</h3>
+          <form id="enrollmentForm" class="form-grid">
+            <select id="enrollStudentId" class="input" required>
+              <option value="">-- Studierende/n wählen * --</option>
+            </select>
+            <select id="enrollCourseId" class="input" required>
+              <option value="">-- Kurs wählen * --</option>
+            </select>
+            <input type="number" step="0.1" min="0" max="100" id="enrollGrade" class="input" placeholder="Note (0–100, optional)" />
+            <select id="enrollStatus" class="input">
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Failed">Failed</option>
+            </select>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Einschreiben</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Alle Einschreibungen & Bewertungen</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Studierende/r</th>
+                  <th>Kurs</th>
+                  <th>Datum</th>
+                  <th>Note (0–100)</th>
+                  <th>Status</th>
+                  <th>Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="enrollmentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
