@@ -1,0 +1,34 @@
+{
+  "Rules": [
+    {
+      "ID": "MoveOldCourseVideosToInfrequentAccess",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "courses/"
+      },
+      "Transitions": [
+        {
+          "Days": 90,
+          "StorageClass": "STANDARD_IA"
+        },
+        {
+          "Days": 365,
+          "StorageClass": "GLACIER_IR"
+        }
+      ],
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 180
+      }
+    },
+    {
+      "ID": "ExpireTempUploads",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "temp-uploads/"
+      },
+      "Expiration": {
+        "Days": 7
+      }
+    }
+  ]
+}

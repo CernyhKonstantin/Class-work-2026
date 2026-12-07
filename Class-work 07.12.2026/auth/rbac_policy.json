@@ -1,0 +1,31 @@
+{
+  "roles": {
+    "student": {
+      "permissions": [
+        "courses:read",
+        "lessons:read",
+        "enrollments:self",
+        "submissions:create",
+        "submissions:read_own",
+        "storage:presign_upload"
+      ]
+    },
+    "instructor": {
+      "permissions": [
+        "courses:read",
+        "courses:create",
+        "courses:update_own",
+        "lessons:read",
+        "lessons:create",
+        "submissions:read_course",
+        "submissions:grade",
+        "storage:presign_upload"
+      ]
+    },
+    "admin": {
+      "permissions": [
+        "*"
+      ]
+    }
+  }
+}

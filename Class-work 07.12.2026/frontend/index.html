@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud LMS — Course Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f7fb; color: #1f2937; }
+    .card { background: #fff; padding: 1.25rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 1rem; }
+    input, button { padding: 0.5rem 0.75rem; margin: 0.25rem 0; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    pre { background: #111827; color: #e5e7eb; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Cloud LMS Portal</h1>
+  <p>Frontend client communicating with the Cloud LMS REST API, JWT Auth, and Object Storage.</p>
+
+  <div class="card">
+    <h2>1. Sign In (JWT + MFA)</h2>
+    <input id="email" type="email" value="student@cloud-lms.local" placeholder="Email" />
+    <input id="password" type="password" value="Password123!" placeholder="Password" />
+    <input id="mfaCode" type="text" value="123456" placeholder="MFA Code (for instructor/admin)" />
+    <button id="loginBtn">Login</button>
+    <div id="authStatus">Not authenticated</div>
+  </div>
+
+  <div class="card">
+    <h2>2. Courses</h2>
+    <button id="loadCoursesBtn">Load Courses</button>
+    <ul id="courseList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>3. Request Pre-Signed Upload URL (Object Storage)</h2>
+    <input id="fileName" type="text" value="assignment-01.pdf" placeholder="Filename" />
+    <button id="presignBtn">Get Upload URL</button>
+  </div>
+
+  <div class="card">
+    <h2>API Response Output</h2>
+    <pre id="output">Ready.</pre>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

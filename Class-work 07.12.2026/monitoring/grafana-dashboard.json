@@ -1,0 +1,37 @@
+{
+  "title": "Cloud LMS Operational Dashboard",
+  "uid": "cloud-lms-overview",
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Requests Total",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum(lms_http_requests_total)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP Request Duration (s)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "rate(lms_http_request_duration_seconds_sum[5m]) / rate(lms_http_request_duration_seconds_count[5m])"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Auth Failures Total",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum(lms_auth_failures_total)"
+        }
+      ]
+    }
+  ]
+}
